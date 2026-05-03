@@ -1,0 +1,596 @@
+<html>
+
+<head>
+
+	<script>
+		prompt("Bem-vindo a Hórus");
+
+		var nomeUsuario = prompt("Digite o nome do usuário");
+
+		var listaHospedes = [];
+		var idHospede = 0;
+		var quarto = [];
+		var listaReservas = [];
+		var eventosConfirmados = 0;
+		var receitaHospedagem = 0;
+		var receitaEventos = 0;
+
+		for (var i = 0; i < 20; i++) {
+			quarto.push(0);
+		}
+
+		login();
+
+		function login() {
+			for (var i = 2; i > -1; i--) {
+				var senha = parseInt(prompt("Digite a senha do usuário"));
+				if (senha != 2678) {
+					alert("Senha incorreta, você possui mais " + i + " tentativas.");
+				} else {
+					alert("Bem-vindo ao Hotel Hórus, " + nomeUsuario + ". É um imenso prazer ter você por aqui!");
+					inicio();
+					return;
+				}
+			}
+			alert("Número de tentativas excedido. Sistema bloqueado.");
+		}
+
+		function inicio() {
+			var escolha = parseInt(prompt("Selecione uma opção\n1.) Reservar Quarto\n2.) Cadastrar Hóspede\n3.) Reservar Evento\n4.) Orçamento Ar-Condicionado\n5.) Abastecer Carro\n6.) Relatório\n7.) Sair"));
+
+			switch (escolha) {
+				case 1:
+					reservarQuarto();
+					break;
+				case 2:
+					cadastrarHospede();
+					break;
+				case 3:
+					reservarEvento();
+					break;
+				case 4:
+					realizarOrcamentoArCondicionado();
+					break;
+				case 5:
+					abastecerCarro();
+					break;
+				case 6:
+					realizarRelatorio();
+					break;
+				case 7:
+					sair();
+					break;
+				default:
+					erroMenu();
+					break;
+			}
+		}
+
+		function erroMenu() {
+			alert("Por favor, informe um número entre 1 e 7.");
+			inicio();
+		}
+
+		function sair() {
+			var confirma = confirm("Você deseja sair?");
+			if (confirma) {
+				alert("Muito obrigado e até logo, " + nomeUsuario + ".");
+				window.close();
+			} else {
+				inicio();
+			}
+		}
+
+		function reservarEvento() {
+			var quantidadeConvidados = 0;
+			var duracaoEvento = 0;
+			var nomeAuditorio = "";
+			var cadeirasAdicionais = 0;
+			var nomeEmpresaEvento = "";
+			var diaEscolhido = "";
+			var horarioInicial = 0;
+			var custoGarcons = 0;
+			var custoBuffetTotal = 0;
+
+			validarConvidados();
+			validarAgenda();
+			calcularGarcons();
+			calcularBuffet();
+			confirmarEvento();
+
+			function validarConvidados() {
+				var auditorio = [
+					{ tipoCor: "Laranja", cadeirasBase: 150 },
+					{ tipoCor: "Colorado", cadeirasMaxima: 350 }
+				];
+
+				quantidadeConvidados = parseInt(prompt("Informe a quantidade de convidados: "));
+				while (quantidadeConvidados < 0 || quantidadeConvidados > 350) {
+					alert("Número de convidados inválido");
+					quantidadeConvidados = parseInt(prompt("Informe a quantidade de convidados: "));
+				}
+
+				if (quantidadeConvidados > 220) {
+					nomeAuditorio = auditorio[1].tipoCor;
+					cadeirasAdicionais = 0;
+					console.log("Auditório selecionado: " + nomeAuditorio);
+				} else if (quantidadeConvidados > 150) {
+					nomeAuditorio = auditorio[0].tipoCor;
+					cadeirasAdicionais = quantidadeConvidados - 150;
+					console.log("Auditório selecionado: " + nomeAuditorio + " (" + cadeirasAdicionais + " cadeiras adicionais)");
+				} else {
+					nomeAuditorio = auditorio[0].tipoCor;
+					cadeirasAdicionais = 0;
+					console.log("Auditório selecionado: " + nomeAuditorio);
+				}
+			}
+
+			function validarAgenda() {
+				var diasSemana = ["SEGUNDA", "TERCA", "QUARTA", "QUINTA", "SEXTA", "SABADO", "DOMINGO"];
+
+				diaEscolhido = prompt("Informe o dia do evento: ").toUpperCase();
+				while (diasSemana.includes(diaEscolhido) == false) {
+					alert("Dia da semana inválido");
+					diaEscolhido = prompt("Informe o dia do evento: ").toUpperCase();
+				}
+
+				if (diasSemana.indexOf(diaEscolhido) < 5) {
+					console.log("Horários disponíveis: 07h-23h");
+					horarioInicial = parseInt(prompt("Digite o horário inicial do evento"));
+
+					while (horarioInicial < 7 || horarioInicial > 23) {
+						alert("Horario inicial inválido");
+						horarioInicial = parseInt(prompt("Digite o horário inicial do evento"));
+					}
+
+					console.log("A duração do evento deve ser entre 1 e 12 horas");
+					duracaoEvento = parseInt(prompt("Digite a duração do evento"));
+
+					while (duracaoEvento < 1 || duracaoEvento > 12 || (duracaoEvento + horarioInicial) > 23) {
+						alert("Duracao inválida");
+						duracaoEvento = parseInt(prompt("Digite a duração do evento"));
+					}
+
+				} else {
+					console.log("Horários disponíveis: 07h-15h");
+					horarioInicial = parseInt(prompt("Digite o horário inicial do evento"));
+
+					while (horarioInicial < 7 || horarioInicial > 15) {
+						alert("Horario inicial inválido");
+						horarioInicial = parseInt(prompt("Digite o horário inicial do evento"));
+					}
+
+					console.log("A duração do evento deve ser entre 1 e 12 horas");
+					duracaoEvento = parseInt(prompt("Digite a duração do evento"));
+
+					while (duracaoEvento < 1 || duracaoEvento > 12 || (duracaoEvento + horarioInicial) > 15) {
+						alert("Duracao inválida");
+						duracaoEvento = parseInt(prompt("Digite a duração do evento"));
+					}
+				}
+
+				nomeEmpresaEvento = prompt("Informe o nome da empresa: ");
+				console.log("Auditório reservado para " + nomeEmpresaEvento + ": " + diaEscolhido + " às " + horarioInicial + "hs");
+			}
+
+			function calcularGarcons() {
+				var base = Math.ceil(quantidadeConvidados / 12);
+				var reforco = Math.floor(duracaoEvento / 2);
+				var totalGarcons = base + reforco;
+				var custoHora = 10.5;
+				custoGarcons = totalGarcons * duracaoEvento * custoHora;
+				console.log("Garçons necessários: " + totalGarcons);
+				console.log("Custo com garçons: R$ " + custoGarcons.toFixed(2));
+			}
+
+			function calcularBuffet() {
+				var cafeConvidado = 0.2;
+				var aguaConvidado = 0.5;
+				var salgadoConvidado = 7;
+
+				var custoCafe = 0.8;
+				var custoAgua = 0.4;
+				var custoSalgado = 34;
+
+				var totalCafe = cafeConvidado * quantidadeConvidados;
+				var totalAgua = aguaConvidado * quantidadeConvidados;
+				var totalSalgado = salgadoConvidado * quantidadeConvidados;
+
+				var custoCafeTotal = totalCafe * custoCafe;
+				var custoAguaTotal = totalAgua * custoAgua;
+				var custoSalgadoTotal = (totalSalgado / 100) * custoSalgado;
+				custoBuffetTotal = custoCafeTotal + custoAguaTotal + custoSalgadoTotal;
+
+				console.log("Buffet:");
+				console.log("Café: " + totalCafe.toFixed(1) + " L");
+				console.log("Água: " + totalAgua.toFixed(1) + " L");
+				console.log("Salgados: " + totalSalgado + " un");
+				console.log("Custo buffet: R$ " + custoBuffetTotal.toFixed(2));
+			}
+
+			function confirmarEvento() {
+				var totalEvento = custoGarcons + custoBuffetTotal;
+				console.log("Total do evento: R$ " + totalEvento.toFixed(2));
+				var confirmacaoEvento = prompt("Confirmar reserva? (S/N): ");
+				if (confirmacaoEvento.toUpperCase() == "S") {
+					eventosConfirmados++;
+					receitaEventos += totalEvento;
+					console.log("Reserva efetuada com sucesso.");
+				} else if (confirmacaoEvento.toUpperCase() == "N") {
+					console.log("Reserva não efetuada.");
+				} else {
+					console.log("Digite um valor valido");
+				}
+				inicio();
+			}
+		}
+
+		function reservarQuarto() {
+			alert("HOTEL HÓRUS - RESERVA DE QUARTOS");
+			var valorDiaria = parseFloat(prompt("Informe o valor da diária: "));
+			if (valorDiaria < 1) {
+				alert("Valor inválido, " + nomeUsuario);
+				inicio();
+				return;
+			}
+			var quantidadeDiaria = parseInt(prompt("Informe a quantidade de diárias (1-30): "));
+			if (quantidadeDiaria < 1 || quantidadeDiaria > 30) {
+				alert("Valor inválido, " + nomeUsuario);
+				inicio();
+				return;
+			}
+			var nomeCliente = prompt("Informe o nome do hóspede: ");
+
+			var tipoQuartos = [
+				{ tipo: "S", nome: "Standard", fator: 1.00 },
+				{ tipo: "E", nome: "Executivo", fator: 1.35 },
+				{ tipo: "L", nome: "Luxo", fator: 1.65 }
+			];
+
+			var tipoEscolhido = prompt("Tipo de quarto (S/E/L): ").toUpperCase();
+
+			function listarQuartos() {
+				for (var i = 0; i < 20; i++) {
+					if (quarto[i] == 0) {
+						console.log("Quarto " + (i + 1) + " liberado.");
+					} else {
+						console.log("Quarto " + (i + 1) + " ocupado.");
+					}
+				}
+			}
+
+			listarQuartos();
+			var posicaoOcupada = 0;
+			var posicaoQuarto = 0;
+
+			while (posicaoOcupada != 1) {
+				posicaoQuarto = parseInt(prompt("Escolha um quarto (1-20): "));
+				if (quarto[posicaoQuarto - 1] == 0) {
+					posicaoOcupada = 1;
+				} else {
+					alert("Quarto já está ocupado");
+					listarQuartos();
+				}
+			}
+
+			var indiceQuarto = 0;
+			for (var i = 0; i < tipoQuartos.length; i++) {
+				if (tipoQuartos[i].tipo === tipoEscolhido) {
+					indiceQuarto = i;
+				}
+			}
+
+			var subTotal = valorDiaria * quantidadeDiaria * tipoQuartos[indiceQuarto].fator;
+			var taxaServico = subTotal * 0.1;
+			var totalFinal = subTotal + taxaServico;
+			console.log("Hóspede: " + nomeCliente + "\nQuarto: " + posicaoQuarto + " (" + tipoQuartos[indiceQuarto].nome + ")\nSubtotal: R$ " + subTotal.toFixed(2) + "\nTaxa de serviço (10%): R$ " + taxaServico.toFixed(2) + "\nTotal: R$ " + totalFinal.toFixed(2));
+
+			var validacaoReserva = prompt(nomeUsuario + " confirma a reserva? (S/N): ");
+			if (validacaoReserva.toUpperCase() === "S") {
+				quarto[posicaoQuarto - 1] = 1;
+				listaReservas.push({ hospede: nomeCliente, quarto: posicaoQuarto, diarias: quantidadeDiaria, total: totalFinal });
+				receitaHospedagem += totalFinal;
+				alert("Reserva efetuada com sucesso.");
+			} else if (validacaoReserva.toUpperCase() === "N") {
+				alert("Reserva não efetuada.");
+			} else {
+				alert("Digite um valor válido");
+			}
+
+			var matrizQuarto = [];
+			for (var i = 0; i < 4; i++) {
+				matrizQuarto.push([]);
+				for (var j = 0; j < 5; j++) {
+					matrizQuarto[i].push("");
+				}
+			}
+			var cont = 0;
+			for (var i = 0; i < 4; i++) {
+				for (var j = 0; j < 5; j++) {
+					if (quarto[cont] == 0) {
+						matrizQuarto[i][j] = "L";
+					} else {
+						matrizQuarto[i][j] = "O";
+					}
+					cont++;
+				}
+			}
+			console.table(matrizQuarto);
+
+			inicio();
+		}
+
+		function cadastrarHospede() {
+			var escolha = parseInt(prompt("1-Cadastrar 2-Pesquisar exato 3-Pesquisar prefixo 4-Listar 5-Atualizar 6-Remover 7-Voltar"));
+
+			switch (escolha) {
+				case 1:
+					cadastrodeHospede();
+					break;
+				case 2:
+					pesquisarHospedeExato();
+					break;
+				case 3:
+					pesquisarHospedePrefixo();
+					break;
+				case 4:
+					listarHospede();
+					break;
+				case 5:
+					atualizarHospede();
+					break;
+				case 6:
+					removerHospede();
+					break;
+				case 7:
+					inicio();
+					break;
+				default:
+					erroMenu();
+					break;
+			}
+
+			function cadastrodeHospede() {
+				if (listaHospedes.length >= 15) {
+					alert("Máximo de cadastros atingido");
+					cadastrarHospede();
+					return;
+				}
+				var nomeNovo = prompt("Digite o nome do hospede: ");
+				for (var i = 0; i < listaHospedes.length; i++) {
+					if (listaHospedes[i].nomeHospede === nomeNovo) {
+						alert("Hóspede já cadastrado");
+						cadastrarHospede();
+						return;
+					}
+				}
+				idHospede += 1;
+				var hospede = {
+					id: idHospede,
+					nomeHospede: nomeNovo,
+					data: new Date().toLocaleString()
+				};
+				listaHospedes.push(hospede);
+				console.log("Operação realizada com sucesso.");
+				cadastrarHospede();
+			}
+
+			function pesquisarHospedeExato() {
+				var pesquisadeHospede = prompt("Digite o nome exato do hóspede: ");
+				var encontrado = false;
+				for (var i = 0; i < listaHospedes.length; i++) {
+					if (listaHospedes[i].nomeHospede === pesquisadeHospede) {
+						console.log("Hospede " + pesquisadeHospede + " foi encontrado");
+						encontrado = true;
+					}
+				}
+				if (!encontrado) {
+					console.log("Hóspede não encontrado");
+				}
+				cadastrarHospede();
+			}
+
+			function pesquisarHospedePrefixo() {
+				var pesquisadeHospede = prompt("Digite o prefixo do nome do hóspede: ");
+				var encontrado = false;
+				for (var i = 0; i < listaHospedes.length; i++) {
+					if (listaHospedes[i].nomeHospede.indexOf(pesquisadeHospede) === 0) {
+						console.log("Hospede " + listaHospedes[i].nomeHospede + " foi encontrado");
+						encontrado = true;
+					}
+				}
+				if (!encontrado) {
+					console.log("Hóspede não encontrado");
+				}
+				cadastrarHospede();
+			}
+
+			function listarHospede() {
+				var ordenados = listaHospedes.slice().sort(function(a, b) {
+					return a.nomeHospede.localeCompare(b.nomeHospede);
+				});
+				for (var i = 0; i < ordenados.length; i++) {
+					console.log("[" + (i + 1) + "] " + ordenados[i].nomeHospede + " | " + ordenados[i].data);
+				}
+				cadastrarHospede();
+			}
+
+			function atualizarHospede() {
+				var ordenados = listaHospedes.slice().sort(function(a, b) {
+					return a.nomeHospede.localeCompare(b.nomeHospede);
+				});
+				for (var i = 0; i < ordenados.length; i++) {
+					console.log("[" + (i + 1) + "] " + ordenados[i].nomeHospede);
+				}
+				var indice = parseInt(prompt("Digite o índice do hóspede a atualizar: ")) - 1;
+				if (indice < 0 || indice >= ordenados.length) {
+					alert("Hóspede não encontrado");
+					cadastrarHospede();
+					return;
+				}
+				var novoNome = prompt("Digite o novo nome: ");
+				for (var i = 0; i < listaHospedes.length; i++) {
+					if (listaHospedes[i].id === ordenados[indice].id) {
+						listaHospedes[i].nomeHospede = novoNome;
+						break;
+					}
+				}
+				console.log("Operação realizada com sucesso.");
+				cadastrarHospede();
+			}
+
+			function removerHospede() {
+				var ordenados = listaHospedes.slice().sort(function(a, b) {
+					return a.nomeHospede.localeCompare(b.nomeHospede);
+				});
+				for (var i = 0; i < ordenados.length; i++) {
+					console.log("[" + (i + 1) + "] " + ordenados[i].nomeHospede);
+				}
+				var indice = parseInt(prompt("Digite o índice do hóspede a remover: ")) - 1;
+				if (indice < 0 || indice >= ordenados.length) {
+					alert("Hóspede não encontrado");
+					cadastrarHospede();
+					return;
+				}
+				var idRemover = ordenados[indice].id;
+				for (var i = 0; i < listaHospedes.length; i++) {
+					if (listaHospedes[i].id === idRemover) {
+						listaHospedes.splice(i, 1);
+						break;
+					}
+				}
+				console.log("Operação realizada com sucesso.");
+				cadastrarHospede();
+			}
+		}
+
+		function abastecerCarro() {
+			var alcWayne = parseFloat(prompt(nomeUsuario + " digite o preço do litro do álcool no posto Wayne Oil"));
+			var gasWayne = parseFloat(prompt(nomeUsuario + " digite o preço do litro da gasolina no posto Wayne Oil"));
+			var menorWayne;
+			var combustivelWayne;
+
+			var alcStark = parseFloat(prompt(nomeUsuario + " digite o preço do litro do álcool no posto Stark Petrol"));
+			var gasStark = parseFloat(prompt(nomeUsuario + " digite o preço do litro da gasolina no posto Stark Petrol"));
+			var menorStark;
+			var combustivelStark;
+
+			if (alcWayne <= 0.7 * gasWayne) {
+				menorWayne = alcWayne * 42;
+				combustivelWayne = "álcool";
+			} else {
+				menorWayne = gasWayne * 42;
+				combustivelWayne = "gasolina";
+			}
+
+			if (alcStark <= 0.7 * gasStark) {
+				menorStark = alcStark * 42;
+				combustivelStark = "álcool";
+			} else {
+				menorStark = gasStark * 42;
+				combustivelStark = "gasolina";
+			}
+
+			console.log("Wayne Oil: melhor opção = " + combustivelWayne + " | Total (42L) = R$ " + menorWayne.toFixed(2));
+			console.log("Stark Petrol: melhor opção = " + combustivelStark + " | Total (42L) = R$ " + menorStark.toFixed(2));
+
+			var melhorPosto;
+			var melhorCombustivel;
+
+			if (menorStark < menorWayne) {
+				melhorPosto = "Stark Petrol";
+				melhorCombustivel = combustivelStark;
+			} else {
+				melhorPosto = "Wayne Oil";
+				melhorCombustivel = combustivelWayne;
+			}
+
+			console.log(nomeUsuario + ", é mais barato abastecer com " + melhorCombustivel + " no posto " + melhorPosto + ".");
+
+			inicio();
+		}
+
+		function realizarRelatorio() {
+			var quartosOcupados = 0;
+			for (var i = 0; i < 20; i++) {
+				if (quarto[i] == 1) {
+					quartosOcupados++;
+				}
+			}
+			var taxaOcupacao = (quartosOcupados / 20 * 100).toFixed(1);
+			var totalGeral = receitaHospedagem + receitaEventos;
+
+			console.log("=== RELATÓRIO OPERACIONAL ===");
+			console.log("Reservas confirmadas: " + listaReservas.length);
+			console.log("Taxa de ocupação: " + taxaOcupacao + "% (" + quartosOcupados + "/20)");
+			console.log("Hóspedes cadastrados: " + listaHospedes.length);
+			console.log("Eventos confirmados: " + eventosConfirmados);
+			console.log("Receita hospedagem: R$ " + receitaHospedagem.toFixed(2));
+			console.log("Receita eventos: R$ " + receitaEventos.toFixed(2));
+			console.log("Total geral: R$ " + totalGeral.toFixed(2));
+
+			inicio();
+		}
+
+		function realizarOrcamentoArCondicionado() {
+			var listaOrcamentosArCondicionado = [];
+
+			adicionarOrcamentoArCondicionado();
+
+			function adicionarOrcamentoArCondicionado() {
+				var orcamentoArCondicionado = {
+					nomeEmpresa: prompt("Empresa: "),
+					valorAparelho: parseFloat(prompt("Valor por aparelho: ")),
+					quantidadeAparelho: parseInt(prompt("Quantidade: ")),
+					taxaDesconto: parseFloat(prompt("Desconto (%): ")),
+					minimoDesconto: parseInt(prompt("Quantidade mínima de aparelhos para desconto: ")),
+					valorDeslocamento: parseFloat(prompt("Deslocamento: ")),
+					valorTotal: 0
+				};
+
+				var valorBruto = orcamentoArCondicionado.valorAparelho * orcamentoArCondicionado.quantidadeAparelho;
+				if (orcamentoArCondicionado.quantidadeAparelho >= orcamentoArCondicionado.minimoDesconto) {
+					orcamentoArCondicionado.valorTotal = valorBruto - (valorBruto * (orcamentoArCondicionado.taxaDesconto / 100)) + orcamentoArCondicionado.valorDeslocamento;
+				} else {
+					orcamentoArCondicionado.valorTotal = valorBruto + orcamentoArCondicionado.valorDeslocamento;
+				}
+
+				console.log("O serviço de " + orcamentoArCondicionado.nomeEmpresa + " custará R$ " + orcamentoArCondicionado.valorTotal.toFixed(2));
+				listaOrcamentosArCondicionado.push(orcamentoArCondicionado);
+				validarOrcamentoArCondicionado();
+			}
+
+			function validarOrcamentoArCondicionado() {
+				var validacaoOrcamento = prompt("Deseja informar novos dados, " + nomeUsuario + "? (S/N): ");
+				if (validacaoOrcamento.toUpperCase() === "S") {
+					adicionarOrcamentoArCondicionado();
+				} else if (validacaoOrcamento.toUpperCase() === "N") {
+					var menor = listaOrcamentosArCondicionado[0];
+					var maior = listaOrcamentosArCondicionado[0];
+					for (var i = 1; i < listaOrcamentosArCondicionado.length; i++) {
+						if (listaOrcamentosArCondicionado[i].valorTotal < menor.valorTotal) {
+							menor = listaOrcamentosArCondicionado[i];
+						}
+						if (listaOrcamentosArCondicionado[i].valorTotal > maior.valorTotal) {
+							maior = listaOrcamentosArCondicionado[i];
+						}
+					}
+					var diferenca = ((maior.valorTotal - menor.valorTotal) / menor.valorTotal * 100).toFixed(2);
+					console.log("O orçamento de menor valor é o de " + menor.nomeEmpresa + " por R$ " + menor.valorTotal.toFixed(2));
+					console.log("O orçamento de maior valor é o de " + maior.nomeEmpresa + " por R$ " + maior.valorTotal.toFixed(2));
+					console.log("Diferença entre melhor e pior proposta: " + diferenca + "%");
+					inicio();
+				} else {
+					alert("Digite um valor válido");
+					validarOrcamentoArCondicionado();
+				}
+			}
+		}
+	</script>
+</head>
+
+<body>
+
+</body>
+
+</html>
